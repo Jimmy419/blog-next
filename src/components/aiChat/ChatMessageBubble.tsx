@@ -251,11 +251,15 @@ export function ChatMessageBubble(props: {
 
   const imageUrls = filteredSources[0]?.images ?? [];
   const imageElements = imageUrls.map((imageUrl) => (
+    // Source images are dynamic external URLs with unknown domains, so
+    // next/image cannot optimize them without a remotePatterns allowlist.
+    // eslint-disable-next-line @next/next/no-img-element
     <img
       key={`image:${imageUrl}`}
       src={imageUrl}
+      alt="Source image"
       className="block h-full mr-2"
-    ></img>
+    />
   ));
 
   const animateButton = (buttonId: string) => {

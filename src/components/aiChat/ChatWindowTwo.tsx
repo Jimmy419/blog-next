@@ -62,22 +62,30 @@ export function ChatWindow(props: {
 
   useEffect(() => {
     if (messageDetector === 1 || messageDetector === 2) {
-      let newMessages = [...messages];
-      if (messageIndex.current === null) {
-        messageIndex.current = newMessages.length;
-        newMessages.push({
-          id: Math.random().toString(),
-          content: parsedResult.current.trim(),
-          runId: runId.current,
-          sources: sources.current,
-          role: "assistant",
-        });
-      } else {
-        newMessages[messageIndex.current].content = parsedResult.current.trim();
-        newMessages[messageIndex.current].runId = runId.current;
-        newMessages[messageIndex.current].sources = sources.current;
-      }
-      setMessages(newMessages);
+      setMessages((prevMessages) => {
+        const newMessages = [...prevMessages];
+        // The length guard keeps the updater idempotent so re-running it
+        // (e.g. under React StrictMode) cannot index out of bounds.
+        if (
+          messageIndex.current === null ||
+          messageIndex.current >= newMessages.length
+        ) {
+          messageIndex.current = newMessages.length;
+          newMessages.push({
+            id: Math.random().toString(),
+            content: parsedResult.current.trim(),
+            runId: runId.current,
+            sources: sources.current,
+            role: "assistant",
+          });
+        } else {
+          newMessages[messageIndex.current].content =
+            parsedResult.current.trim();
+          newMessages[messageIndex.current].runId = runId.current;
+          newMessages[messageIndex.current].sources = sources.current;
+        }
+        return newMessages;
+      });
       if (messageDetector === 2) {
         setChatHistory((prevChatHistory) => [
           ...prevChatHistory,
@@ -85,7 +93,7 @@ export function ChatWindow(props: {
           ["ai", parsedResult.current],
         ]);
       }
-      setMessageDetector(0)
+      setMessageDetector(0);
     }
   }, [messageDetector]);
 
