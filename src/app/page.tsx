@@ -1,153 +1,133 @@
+import { GoalProgress, GoalStatus } from "@/components/goals/GoalProgress";
+import { ArrowRight, ChartSpline, Eye, Footprints, Gift, ShieldCheck, Target } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
+import styles from "./page.module.css";
+
+const features = [
+  {
+    icon: Target,
+    color: "bg-mint/10 text-mint",
+    title: "设定目标",
+    description: "目标数量不限，自由设置每个目标的达成值。",
+  },
+  {
+    icon: ChartSpline,
+    color: "bg-sky-400/10 text-sky-300",
+    title: "追踪进度",
+    description: "自动计算完成率，随时回顾每次记录的时间和备注。",
+  },
+  {
+    icon: Gift,
+    color: "bg-amber-400/10 text-amber-300",
+    title: "专属奖励",
+    description: "用文字和图片记录心愿，给坚持多一份期待。",
+  },
+  {
+    icon: ShieldCheck,
+    color: "bg-violet-400/10 text-violet-300",
+    title: "安全保护",
+    description: "删除目标或历史记录前，需要输入密码确认。",
+  },
+];
+
+const steps = [
+  ["定下目标", "比如晨跑 30 次，完成后去露营。"],
+  ["随手记录", "每跑一次记下时间、次数和当天的感受。"],
+  ["回顾与奖励", "进度满 100% 时，目标自动标记为已完成。"],
+];
 
 export default function Home() {
   return (
-    <main className="min-h-[calc(100vh-68px)] bg-slate-950 text-slate-100">
-      <section className="mx-auto max-w-6xl px-4 py-10 md:py-14">
-        <div className="grid gap-6 rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950/40 p-6 shadow-xl md:grid-cols-2 md:p-10">
-          <div className="space-y-6">
-            <Image
-              src="/goalmanager-logo.svg"
-              alt="GoalManager"
-              width={220}
-              height={56}
-              className="h-12 w-auto"
-              priority
-            />
-            <h1 className="text-3xl font-bold leading-tight md:text-4xl">
-              把每一次努力
-              <span className="text-emerald-400"> 变成看得见的成长曲线</span>
-            </h1>
-            <p className="text-sm leading-7 text-slate-300 md:text-[15px]">
-              GoalManager 是一个专注于目标执行的轻量系统：设置目标、记录进度、
-              自动统计达成率、支持密码保护删除，帮助你长期稳定地管理成长计划。
+    <main>
+      <section className={styles.hero}>
+        <div className="site-width md:py-14">
+          <p className="flex items-center justify-center gap-3 text-sm font-medium tracking-[0.2em] text-mint md:justify-start">
+            <span className="h-px w-8 bg-mint/70" />
+            个人目标管理
+            <span className="h-px w-8 bg-mint/70 md:hidden" />
+          </p>
+          <h1 className={`${styles.headline} mt-5 font-bold text-white lg:mt-6`}>
+            记录每一步，<br />
+            看见<span className="bg-gradient-to-r from-teal-200 to-mint bg-clip-text text-transparent">每一次成长。</span>
+          </h1>
+          <p className="mt-5 text-sm leading-7 text-slate-300 sm:text-base sm:leading-8 lg:mt-6 lg:text-lg lg:leading-8">
+            设定目标，追踪进度，给坚持一份奖励。<br />
+            让每一个日常的小行动，都有迹可循。
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3 md:justify-start lg:mt-9 lg:gap-4">
+            <Link href="/login" prefetch={false} className="btn btn-primary min-h-12 gap-3 min-[360px]:px-5 sm:px-7 sm:text-base lg:min-h-[3.25rem]">
+              开始记录 <ArrowRight size={19} aria-hidden />
+            </Link>
+            <a href="#example" className="btn btn-secondary min-h-12 min-[360px]:px-5 sm:px-6 sm:text-base">
+              <Eye size={18} aria-hidden /> 查看示例
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="features"
+        aria-label="功能介绍"
+        className="site-width relative grid grid-cols-2 gap-3 sm:gap-5 lg:-mt-3 lg:grid-cols-4"
+      >
+        {features.map(({ icon: Icon, color, title, description }) => (
+          <article key={title} className="rounded-2xl border border-white/10 bg-gradient-to-br from-panel to-panel/50 p-4 sm:p-6">
+            <span className={`grid size-10 place-items-center rounded-xl sm:size-12 sm:rounded-2xl ${color}`}>
+              <Icon className="size-[22px] sm:size-[26px]" strokeWidth={1.8} aria-hidden />
+            </span>
+            <h2 className="mt-4 font-semibold text-white sm:mt-5 sm:text-lg">{title}</h2>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-slate-400 sm:text-sm sm:leading-6">
+              {description}
             </p>
+          </article>
+        ))}
+      </section>
 
-            <div className="flex flex-wrap gap-3 pt-1">
-              <Link
-                href="/personal/translator"
-                className="rounded-full border border-emerald-500 px-5 py-2 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/10"
-              >
-                体验翻译助手
-              </Link>
-              <Link
-                href="/login"
-                prefetch={false}
-                className="rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-500"
-              >
-                立即登录开始记录
-              </Link>
-              <Link
-                href="/register"
-                prefetch={false}
-                className="rounded-full border border-slate-600 px-5 py-2 text-sm font-semibold text-slate-100 transition hover:bg-slate-800"
-              >
-                注册新账号
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 pt-2">
-              {[
-                { label: "目标创建", value: "不限数量" },
-                { label: "记录模式", value: "按时间追踪" },
-                { label: "安全策略", value: "密码确认删除" },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-lg border border-slate-700 bg-slate-900/70 p-3"
-                >
-                  <p className="text-xs text-slate-400">{item.label}</p>
-                  <p className="mt-1 text-sm font-semibold">{item.value}</p>
+      <section id="example" className="site-width grid items-center gap-8 py-16 md:grid-cols-2 md:gap-12 lg:gap-20 lg:py-28">
+        <div className="lg:pl-8">
+          <p className="text-sm font-medium tracking-[0.2em] text-mint">使用指南</p>
+          <h2 className="mt-3 text-2xl font-bold sm:text-3xl">从第一步，到达成目标</h2>
+          <ol className="my-8 space-y-5">
+            {steps.map(([title, description], index) => (
+              <li key={title} className="flex gap-4">
+                <span className="pt-0.5 text-sm font-semibold tabular-nums text-mint">0{index + 1}</span>
+                <div>
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-slate-400">{description}</p>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-            <p className="mb-3 text-sm font-medium text-slate-300">目标管理预览</p>
-            <div className="rounded-lg border border-slate-700 bg-slate-950 p-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold">好好吃饭</h3>
-                <span className="rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-800">
-                  进行中
-                </span>
-              </div>
-              <p className="mt-2 text-sm text-slate-300">进度：12 / 30（40%）</p>
-              <div className="mt-2 h-2 rounded bg-slate-800">
-                <div className="h-2 w-2/5 rounded bg-green-500" />
-              </div>
-              <p className="mt-3 text-sm text-slate-300">奖励：周末去游乐场</p>
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-300">
-              <div className="rounded-md border border-slate-700 bg-slate-950 p-2">
-                +1 2026/05/09 10:46 主动完成
-              </div>
-              <div className="rounded-md border border-slate-700 bg-slate-950 p-2">
-                +1 2026/05/10 10:48 晚饭吃完
-              </div>
-            </div>
-            <div className="mt-3 rounded-md border border-emerald-400/30 bg-emerald-500/10 p-2 text-xs text-emerald-300">
-              目标达成后状态自动切换为“已完成”
-            </div>
-          </div>
+              </li>
+            ))}
+          </ol>
+          <Link href="/login" prefetch={false} className="text-link inline-flex min-h-11 items-center gap-2">
+            开始我的目标 <ArrowRight size={18} aria-hidden />
+          </Link>
         </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 pb-6">
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            {
-              title: "创建目标",
-              desc: "支持配置目标值、奖励文案、奖励图片，形成完整激励闭环。",
-            },
-            {
-              title: "进度可追溯",
-              desc: "每次记录都带时间和备注，随时复盘执行节奏与状态变化。",
-            },
-            {
-              title: "操作更安全",
-              desc: "删除目标和历史记录均需密码确认，避免误删关键数据。",
-            },
-          ].map((item) => (
-            <article
-              key={item.title}
-              className="rounded-xl border border-slate-800 bg-slate-900 p-4"
-            >
-              <h3 className="text-lg font-semibold">{item.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-300">{item.desc}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 pb-12">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 md:p-8">
-          <h2 className="text-2xl font-bold">3 步开始你的 Goal Flow</h2>
-          <div className="mt-5 grid gap-3 md:grid-cols-3">
+        <article className="panel space-y-6 bg-gradient-to-br from-teal-400/[0.06] to-transparent lg:p-9" aria-label="目标示例">
+          <div className="flex items-center gap-3">
+            <span className="hidden size-11 place-items-center rounded-xl bg-mint/10 text-mint min-[340px]:grid">
+              <Footprints size={22} aria-hidden />
+            </span>
+            <h3 className="flex-1 text-lg font-semibold">晨跑 30 次</h3>
+            <GoalStatus completed={false} />
+          </div>
+          <GoalProgress currentValue={12} targetValue={30} />
+          <p className="flex items-center gap-2 text-sm text-slate-300">
+            <Gift size={17} className="text-amber-300" aria-hidden /> 奖励 · 周末去露营
+          </p>
+          <div className="border-t border-white/10 pt-5">
+            <h4 className="text-sm font-medium">最近记录</h4>
             {[
-              "1. 创建目标：设置目标值与奖励，让行动有期待",
-              "2. 每日记录：录入增量、时间与备注，形成执行轨迹",
-              "3. 达成复盘：查看完成率与记录历史，持续优化习惯",
-            ].map((item) => (
-              <div
-                key={item}
-                className="rounded-lg border border-slate-700 bg-slate-950 p-4 text-sm text-slate-300"
-              >
-                {item}
-              </div>
+              { note: "沿河慢跑 3 公里", time: "05/10 07:20" },
+              { note: "清晨公园跑步", time: "05/09 07:32" },
+            ].map(({ note, time }) => (
+              <p key={note} className="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-300">
+                <span className="font-medium text-mint">+1</span>
+                {note}
+                <span className="ml-auto text-xs tabular-nums text-slate-400">{time}</span>
+              </p>
             ))}
           </div>
-          <div className="mt-6">
-            <Link
-              href="/login"
-              prefetch={false}
-              className="inline-flex rounded-full bg-emerald-500 px-5 py-2 text-sm font-semibold text-black transition hover:bg-emerald-400"
-            >
-              登录后立即开始
-            </Link>
-          </div>
-        </div>
+        </article>
       </section>
     </main>
   );

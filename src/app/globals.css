@@ -5,127 +5,211 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
   --safe-area-top: env(safe-area-inset-top, 0px);
-  --safe-area-right: env(safe-area-inset-right, 0px);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-area-left: env(safe-area-inset-left, 0px);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
-}
-
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
-  background-color: rgb(2 6 23);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior-x: none;
-  min-height: 100dvh;
 }
 
 html {
-  background-color: rgb(2 6 23);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior-x: none;
-  min-height: 100%;
+  background: theme(colors.ink);
+  scroll-padding-top: calc(5.5rem + var(--safe-area-top));
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+html:has(.site-dialog[open], .goal-date-calendar) {
+  overflow: hidden;
 }
 
 .site-shell {
-  min-height: 100dvh;
-  padding-right: var(--safe-area-right);
-  padding-bottom: var(--safe-area-bottom);
-  padding-left: var(--safe-area-left);
+  color-scheme: dark;
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  background: radial-gradient(60rem 32rem at 65% 0, #10253866, transparent);
 }
 
 .site-navbar {
-  padding-top: calc(0.75rem + var(--safe-area-top));
+  padding-top: var(--safe-area-top);
 }
 
 .site-footer {
-  padding-bottom: calc(0.75rem + var(--safe-area-bottom));
+  padding-bottom: var(--safe-area-bottom);
 }
 
-/* iOS Safari: input font-size < 16px may trigger automatic page zoom on focus. */
+.nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 12% -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid theme(colors.mint);
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    color: white;
+    background: #167466;
+  }
+}
+
+@layer components {
+  .site-width {
+    @apply mx-auto w-full max-w-[78rem] px-4 min-[360px]:px-5 sm:px-8 lg:px-10;
+  }
+
+  .workspace {
+    @apply site-width py-7 sm:py-10 lg:py-14;
+  }
+
+  .page-title {
+    @apply text-2xl font-bold tracking-tight text-white sm:text-3xl;
+  }
+
+  .panel {
+    @apply min-w-0 rounded-2xl border border-white/10 bg-panel p-5 shadow-lg shadow-black/10 sm:rounded-3xl sm:p-7;
+  }
+
+  .section-title {
+    @apply flex items-center gap-2.5 text-lg font-semibold text-white;
+  }
+
+  .btn, .icon-button {
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn {
+    @apply px-4 py-2.5;
+  }
+
+  .btn-primary {
+    @apply bg-mint text-ink shadow-sm shadow-teal-400/10 hover:bg-teal-200;
+  }
+
+  .btn-secondary {
+    @apply border border-white/15 bg-white/[0.03] text-slate-100 hover:border-white/25 hover:bg-white/[0.08];
+  }
+
+  .btn-danger {
+    @apply border border-rose-400/25 bg-rose-400/10 text-rose-300 hover:bg-rose-400/20;
+  }
+
+  .icon-button {
+    @apply min-w-11 text-slate-300;
+  }
+
+  .btn-ghost, .icon-button {
+    @apply text-slate-300 hover:bg-white/[0.06] hover:text-white;
+  }
+
+  .text-link {
+    @apply font-medium text-mint transition-colors hover:text-teal-100 hover:underline hover:underline-offset-4;
+  }
+
+  .field-label {
+    @apply mb-2 block text-sm font-medium text-slate-200;
+  }
+
+  .field {
+    @apply block min-h-12 w-full min-w-0 rounded-xl border border-slate-600/70 bg-ink/75 px-3.5 py-3 text-base text-slate-100 outline-none transition placeholder:text-slate-400/85 hover:border-slate-500 focus:border-mint/80 focus:outline-none focus:ring-[3px] focus:ring-mint/10 md:text-sm;
+  }
+
+  .notice, .notice-error {
+    @apply rounded-xl border px-3.5 py-3 text-sm leading-6 [overflow-wrap:anywhere];
+  }
+
+  .notice {
+    @apply border-mint/20 bg-mint/5 text-teal-200;
+  }
+
+  .notice-error {
+    @apply border-rose-400/25 bg-rose-400/10 text-rose-200;
+  }
+
+  .site-dialog {
+    @apply m-auto w-[calc(100%-2rem)] rounded-3xl border border-white/10 bg-panel p-0 text-slate-100 shadow-2xl;
+    max-height: calc(100dvh - 2rem - var(--safe-area-top) - var(--safe-area-bottom));
+    overscroll-behavior: contain;
+  }
+
+  .site-dialog::backdrop {
+    background: rgb(1 6 14 / 72%);
+    backdrop-filter: blur(6px);
+  }
+
+  .mobile-menu {
+    margin-bottom: calc(1rem + var(--safe-area-bottom));
+  }
+}
+
+/* Keep iOS Safari from zooming the page when a field receives focus. */
 @media (max-width: 768px) {
-  input,
-  textarea,
-  select {
+  input, textarea, select {
     font-size: 16px !important;
   }
+}
 
-  html,
-  body {
-    overscroll-behavior-y: none;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
+}
 
-  .goal-datetime-input {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
+@media (prefers-reduced-motion: reduce) {
+  .site-shell *, .site-shell *::before, .site-shell *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
   }
+}
 
-  .goal-datetime-input::-webkit-date-and-time-value {
-    text-align: left;
-  }
+#goal-date-picker .react-datepicker__portal {
+  height: 100dvh;
+  overflow: auto;
+  align-items: safe center;
+  background: rgb(1 6 14 / 72%);
+  backdrop-filter: blur(6px);
 }
 
 .goal-date-calendar.react-datepicker {
-  border: 1px solid rgb(51 65 85);
-  background: rgb(15 23 42);
-  color: rgb(226 232 240);
+  border: 1px solid theme(colors.slate.700);
+  background: theme(colors.panel);
+  color: theme(colors.slate.200);
+  font: inherit;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+  border-radius: 1rem;
+  overflow: hidden;
 }
 
-.goal-date-calendar .react-datepicker__header {
-  border-bottom: 1px solid rgb(51 65 85);
-  background: rgb(15 23 42);
+.goal-date-calendar .react-datepicker__header,
+.goal-date-calendar .react-datepicker__time-container,
+.goal-date-calendar .react-datepicker__time-container .react-datepicker__time {
+  border-color: theme(colors.slate.700);
+  background: theme(colors.panel);
 }
 
 .goal-date-calendar .react-datepicker__current-month,
 .goal-date-calendar .react-datepicker-time__header,
-.goal-date-calendar .react-datepicker-year-header,
 .goal-date-calendar .react-datepicker__day-name,
-.goal-date-calendar .react-datepicker__day,
-.goal-date-calendar .react-datepicker__time-name {
-  color: rgb(226 232 240);
+.goal-date-calendar .react-datepicker__day {
+  color: theme(colors.slate.200);
+}
+
+.goal-date-calendar .react-datepicker__day-name,
+.goal-date-calendar .react-datepicker__day {
+  width: clamp(1.45rem, (100vw - 8.5rem) / 7, 2.25rem);
+  line-height: 2.25rem;
+  margin: 1px;
 }
 
 .goal-date-calendar .react-datepicker__day:hover,
 .goal-date-calendar .react-datepicker__time-list-item:hover {
-  background: rgba(37, 99, 235, 0.25);
+  background: theme(colors.slate.700) !important;
 }
 
 .goal-date-calendar .react-datepicker__day--selected,
 .goal-date-calendar .react-datepicker__day--keyboard-selected,
 .goal-date-calendar .react-datepicker__time-list-item--selected {
-  background: rgb(37 99 235) !important;
-  color: #fff !important;
-}
-
-.goal-date-calendar .react-datepicker__time-container,
-.goal-date-calendar .react-datepicker__time-box,
-.goal-date-calendar .react-datepicker__time-list {
-  background: rgb(15 23 42);
-  border-left: 1px solid rgb(51 65 85);
+  background: theme(colors.mint) !important;
+  color: theme(colors.ink) !important;
 }

@@ -1,170 +1,159 @@
 "use client";
-import { FC, useState } from "react";
-import { Session } from "next-auth";
+
 import { handleLogout } from "@/actions/auth.action";
+import Dialog from "@/components/common/Dialog";
+import {
+  ChevronRight, CirclePlus, Compass, Home, Languages, LogOut, Menu, Sparkles, Target,
+} from "lucide-react";
+import type { Session } from "next-auth";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
-interface LinksProps {
-  session: Session | null;
-}
+const translator = { title: "翻译助手", path: "/personal/translator", icon: Languages };
+const publicLinks = [
+  { title: "首页", path: "/#top", icon: Home },
+  { title: "功能介绍", path: "/#features", icon: Sparkles },
+  { title: "使用指南", path: "/#example", icon: Compass },
+  translator,
+];
+const goalLinks = [
+  { title: "目标列表", path: "/personal/goals", icon: Target },
+  { title: "创建目标", path: "/personal/goals/new", icon: CirclePlus },
+  translator,
+];
 
-const Links: FC<LinksProps> = ({ session }) => {
+export default function Links({ session }: { session: Session | null }) {
   const pathname = usePathname();
-  const isAuthed = Boolean(session?.user);
-  const displayName =
-    session?.user?.name || session?.user?.email || `用户#${session?.user?.id || ""}`;
-  // 业务聚焦：暂时仅保留目标相关入口，其余导航先收起
-  // const archivedLinks = ["/", "/about", "/contact", "/blog", "/jtool", "/robot", "/personal/me"];
-  const goalLinks = [
-    { title: "目标列表", path: "/personal/goals" },
-    { title: "创建目标", path: "/personal/goals/new" },
-    { title: "翻译助手", path: "/personal/translator" },
-  ];
   const [open, setOpen] = useState(false);
+  const [homeSection, setHomeSection] = useState("/#top");
+  const user = session?.user;
+  const displayName = user?.name || user?.email || `用户#${user?.id || ""}`;
+  const links = user ? goalLinks : publicLinks;
+  const isLogin = pathname === "/login";
+  const activePath = pathname === "/" ? homeSection : pathname;
+
+  useEffect(() => {
+    setOpen(false);
+    if (user || pathname !== "/") return;
+
+    const syncSection = () => {
+      const path = `/${window.location.hash}`;
+      setHomeSection(publicLinks.some((item) => item.path === path) ? path : "/#top");
+    };
+    syncSection();
+    window.addEventListener("hashchange", syncSection);
+    return () => window.removeEventListener("hashchange", syncSection);
+  }, [pathname, user]);
+
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const close = () => setOpen(false);
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, [open]);
+
+  function navigation(mobile: boolean) {
+    return (
+      <nav
+        aria-label="主导航"
+        className={mobile ? "grid gap-1" : "hidden h-full items-center gap-5 md:flex lg:gap-9"}
+      >
+        {links.map(({ title, path, icon: Icon }) => {
+          const Item = path.startsWith("/#") ? "a" : Link;
+          const active = activePath === path ||
+            (path === "/personal/goals" && /^\/personal\/goals\/\d+$/.test(pathname));
+          return (
+            <Item
+              href={path}
+              key={path}
+              aria-current={active ? "page" : undefined}
+              onClick={() => setOpen(false)}
+              className={`flex items-center gap-2 text-sm font-medium transition-colors hover:text-mint ${
+                mobile
+                  ? "min-h-12 rounded-xl px-3 aria-[current=page]:bg-mint/10"
+                  : "nav-link relative h-full"
+              } ${active ? "text-mint" : "text-slate-300"}`}
+            >
+              {mobile || path === translator.path ? <Icon size={18} aria-hidden /> : null}
+              {title}
+              {mobile && <ChevronRight size={16} className="ml-auto" aria-hidden />}
+            </Item>
+          );
+        })}
+      </nav>
+    );
+  }
+
+  const account = user ? (
+    <>
+      <span className="flex min-w-0 items-center gap-2 text-sm text-slate-200" title={displayName}>
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-mint/10 font-semibold uppercase text-mint">
+          {Array.from(displayName)[0]}
+        </span>
+        <span className="truncate md:hidden lg:block lg:max-w-32">{displayName}</span>
+      </span>
+      <form action={handleLogout}>
+        <button
+          type="submit"
+          className="flex min-h-11 items-center gap-1.5 whitespace-nowrap px-2 text-sm text-slate-400 hover:text-rose-300"
+          aria-label="退出登录"
+          title="退出登录"
+        >
+          <LogOut size={17} aria-hidden />
+          <span className="md:hidden xl:inline">退出</span>
+        </button>
+      </form>
+    </>
+  ) : (
+    <>
+      {!isLogin && (
+        <Link href="/login" prefetch={false} onClick={() => setOpen(false)} className="btn btn-ghost">
+          登录
+        </Link>
+      )}
+      {pathname !== "/register" && (
+        <Link href="/register" prefetch={false} onClick={() => setOpen(false)} className="btn btn-primary">
+          注册账号
+        </Link>
+      )}
+    </>
+  );
 
   return (
-    <div>
-      <div className="hidden items-center gap-2 md:flex">
-        {isAuthed ? (
-          <>
-            <span className="px-3 text-sm text-slate-300">{displayName}</span>
-            {goalLinks.map((item) => (
-              <Link
-                key={item.path}
-                href={item.path}
-                className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
-                  pathname === item.path
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-200 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                {item.title}
-              </Link>
-            ))}
-            <form action={handleLogout}>
-              <button
-                type="submit"
-                className="rounded-full border border-red-300/40 px-3 py-1 text-sm text-red-200"
-              >
-                Logout
-              </button>
-            </form>
-          </>
-        ) : (
+    <>
+      {navigation(false)}
+      <div className="hidden items-center justify-self-end gap-2 md:flex">{account}</div>
+      <div className="-mr-2 flex items-center gap-1 md:hidden">
+        {!user && (
           <Link
-            href="/login"
+            href={isLogin ? "/register" : "/login"}
             prefetch={false}
-            className="rounded-full bg-blue-600 px-4 py-1.5 text-sm font-medium text-white"
+            className="inline-flex min-h-11 items-center whitespace-nowrap px-2 text-sm font-semibold text-mint sm:px-3"
           >
-            Login
+            {isLogin ? "注册" : "登录"}
           </Link>
         )}
+        <button
+          type="button"
+          className="icon-button"
+          onClick={() => setOpen(true)}
+          aria-label="打开菜单"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+        >
+          <Menu size={23} aria-hidden />
+        </button>
       </div>
-
-      <div className="flex items-center gap-2 md:hidden">
-        {isAuthed ? (
-          <>
-            {/* <Link
-              href="/personal/goals"
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                pathname === "/personal/goals"
-                  ? "bg-blue-600 text-white"
-                  : "bg-slate-800 text-slate-100"
-              }`}
-            >
-              目标
-            </Link>
-            <Link
-              href="/personal/goals/new"
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                pathname === "/personal/goals/new"
-                  ? "bg-blue-600 text-white"
-                  : "bg-slate-800 text-slate-100"
-              }`}
-            >
-              + 新建
-            </Link> */}
-            <button
-              type="button"
-              className="relative z-50 flex h-10 w-10 items-center justify-center rounded-lg border border-slate-500 bg-slate-800"
-              onClick={() => setOpen((prev) => !prev)}
-              aria-label={open ? "关闭菜单" : "打开菜单"}
-            >
-              <span
-                className={`absolute h-0.5 w-5 bg-white transition ${
-                  open ? "rotate-45" : "-translate-y-1.5"
-                }`}
-              />
-              <span
-                className={`absolute h-0.5 w-5 bg-white transition ${
-                  open ? "opacity-0" : "opacity-100"
-                }`}
-              />
-              <span
-                className={`absolute h-0.5 w-5 bg-white transition ${
-                  open ? "-rotate-45" : "translate-y-1.5"
-                }`}
-              />
-            </button>
-          </>
-        ) : (
-          <Link
-            href="/login"
-            prefetch={false}
-            className="rounded-full bg-blue-600 px-4 py-1.5 text-sm font-medium text-white"
-          >
-            Login
-          </Link>
-        )}
-      </div>
-
-      {open && isAuthed ? (
-        <div className="fixed inset-0 z-40 md:hidden">
-          <button
-            type="button"
-            className="absolute inset-0 bg-black/70"
-            aria-label="关闭菜单遮罩"
-            onClick={() => setOpen(false)}
-          />
-          <aside className="absolute bottom-0 left-0 right-0 rounded-t-3xl border-t border-slate-700 bg-slate-950 p-5 text-white shadow-2xl">
-            <div className="mb-4 mx-auto h-1.5 w-10 rounded-full bg-slate-700" />
-            <div className="mb-5 rounded-xl border border-slate-700 bg-slate-900 p-3">
-              <p className="text-xs text-slate-400">账户</p>
-              <p className="mt-1 truncate text-sm font-medium">
-                {displayName}
-              </p>
-            </div>
-
-            <nav className="grid grid-cols-2 gap-2">
-              {goalLinks.map((item) => (
-                <Link
-                  key={item.path}
-                  href={item.path}
-                  onClick={() => setOpen(false)}
-                  className={`rounded-xl border px-3 py-2 text-center text-sm font-medium ${
-                    pathname === item.path
-                      ? "border-blue-500 bg-blue-600 text-white"
-                      : "border-slate-700 bg-slate-900 text-slate-100"
-                  }`}
-                >
-                  {item.title}
-                </Link>
-              ))}
-            </nav>
-            <form action={handleLogout}>
-              <button
-                type="submit"
-                className="mt-4 w-full rounded-xl border border-red-400/60 bg-red-500/10 px-3 py-2 text-left font-medium text-red-200"
-              >
-                Logout
-              </button>
-            </form>
-          </aside>
-        </div>
-      ) : null}
-    </div>
+      {open && (
+        <Dialog title="导航" onClose={() => setOpen(false)} className="mobile-menu max-w-md">
+          {navigation(true)}
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+            {account}
+          </div>
+        </Dialog>
+      )}
+    </>
   );
-};
-
-export default Links;
+}

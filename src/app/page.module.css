@@ -1,0 +1,54 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(31rem, 42vw, 41rem);
+  background: theme(colors.ink);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, theme(colors.ink), transparent 18%),
+    linear-gradient(90deg, theme(colors.ink) 4%, rgb(8 15 27 / 94%) 22%, rgb(8 15 27 / 72%) 36%, transparent 59%),
+    url("/summit.svg") 76% 44% / cover no-repeat;
+}
+
+.headline {
+  font-size: clamp(2.5rem, 4.65vw, 4.25rem);
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+
+@media (min-width: 1800px) {
+  .hero::before {
+    max-width: 112rem;
+    margin: auto;
+    mask-image: linear-gradient(to left, transparent, black 12%);
+  }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    --scene-height: clamp(17rem, 79vw, 24rem);
+    min-height: 0;
+    padding: 2.75rem 0 calc(var(--scene-height) * .93 + .375rem);
+    text-align: center;
+  }
+
+  .hero::before {
+    top: auto;
+    height: var(--scene-height);
+    background:
+      linear-gradient(theme(colors.ink), transparent 22%, transparent 80%, theme(colors.ink)),
+      url("/summit.svg") 89% bottom / cover no-repeat;
+  }
+
+  .headline {
+    font-size: clamp(1.875rem, 10.2vw, 3.25rem);
+  }
+}

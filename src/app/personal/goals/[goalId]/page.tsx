@@ -2,6 +2,8 @@ import { getMyGoalDetail } from "@/actions/goal.action";
 import GoalDetailManager from "@/components/goals/GoalDetailManager";
 import { notFound } from "next/navigation";
 
+export const metadata = { title: "目标详情" };
+
 export default async function GoalDetailPage({
   params,
 }: {
@@ -15,7 +17,7 @@ export default async function GoalDetailPage({
   try {
     const goal = await getMyGoalDetail(goalId);
     return (
-      <main className="min-h-[calc(100vh-180px)] bg-slate-950 py-6 text-slate-100">
+      <main className="workspace max-w-6xl pt-4 sm:pt-7">
         <GoalDetailManager goal={goal} />
       </main>
     );

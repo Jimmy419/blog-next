@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight, AudioLines, Languages, LoaderCircle, Mic, Square, Volume2, VolumeX, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type BrowserSpeechRecognitionResult = {
@@ -43,7 +44,7 @@ const TranslatorPanel = () => {
   const [isListening, setIsListening] = useState(false);
   const [isTranslating, setIsTranslating] = useState(false);
   const [speechRecognitionSupported, setSpeechRecognitionSupported] =
-    useState(false);
+    useState<boolean | null>(null);
   const [speechSynthesisSupported, setSpeechSynthesisSupported] =
     useState(false);
   const [autoSpeak, setAutoSpeak] = useState(true);
@@ -153,10 +154,9 @@ const TranslatorPanel = () => {
       browserWindow.webkitSpeechRecognition;
 
     if (!SpeechRecognitionConstructor) {
+      setSpeechRecognitionSupported(false);
       if (isIosDevice()) {
-        setError(
-          "当前 iPhone 浏览器没有可用的网页语音识别能力，请先使用手动输入，或改成服务端语音转文字方案。"
-        );
+        setError("当前 iPhone 浏览器不支持语音识别，请手动输入中文。");
       }
       return;
     }
@@ -314,151 +314,122 @@ const TranslatorPanel = () => {
   };
 
   return (
-    <section className="min-h-[calc(100vh-68px)] bg-slate-950 px-4 pb-24 pt-8 text-slate-100 md:pb-12">
-      <div className="mx-auto max-w-5xl">
-        <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950/40 p-6 shadow-2xl md:p-8">
-          <div className="max-w-3xl space-y-4">
-            <span className="inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300">
-              Speech to English
-            </span>
-            <h1 className="text-3xl font-bold md:text-4xl">实时语音翻译</h1>
-            <p className="text-sm leading-7 text-slate-300 md:text-base">
-              你可以直接说中文，页面会把录入内容展示出来，并自动翻译成英文。也支持手动输入，翻译完成后还能直接朗读英文结果。
-            </p>
+    <main className="workspace max-w-6xl space-y-5 sm:space-y-7">
+      <div>
+        <h1 className="page-title flex items-center gap-3">
+          <Languages className="text-mint" size={28} aria-hidden /> 翻译助手
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-slate-400">
+          输入中文，或直接说话。录音结束后自动翻译成英文。
+        </p>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
+        <section className="panel flex flex-col gap-4">
+          <div className="-mt-2 flex items-center justify-between gap-2">
+            <label htmlFor="source-text" className="section-title">中文输入</label>
+            <button type="button" onClick={handleClear} className="btn btn-ghost -mr-2 px-2">
+              <X size={17} aria-hidden /> 清空
+            </button>
           </div>
+          <textarea
+            id="source-text"
+            value={sourceText}
+            onChange={(event) => setSourceText(event.target.value)}
+            placeholder="比如：请问最近的地铁站怎么走？"
+            className="field min-h-32 flex-1 resize-y leading-7 md:min-h-60 md:text-base md:leading-7"
+          />
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={handleVoiceInput}
+              aria-pressed={isListening}
+              disabled={speechRecognitionSupported === false}
+              className={`btn px-2 ${isListening ? "btn-danger" : "btn-secondary"}`}
+            >
+              {isListening ? <Square size={17} aria-hidden /> : <Mic size={18} aria-hidden />}
+              {isListening ? "结束录音" : "语音录入"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void translateText(sourceText)}
+              disabled={isTranslating}
+              className="btn btn-primary px-2"
+            >
+              {isTranslating ? "翻译中" : "翻译成英文"}
+              {isTranslating ? <LoaderCircle size={18} className="animate-spin" aria-hidden /> : <ArrowRight size={18} aria-hidden />}
+            </button>
+          </div>
+          {speechRecognitionSupported === false && !error && (
+            <p className="text-sm leading-6 text-amber-200">当前浏览器不支持语音识别，请手动输入中文。</p>
+          )}
+          {error && <p role="alert" className="notice-error">{error}</p>}
+        </section>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr,0.85fr]">
-            <div className="space-y-5 rounded-2xl border border-slate-800 bg-slate-950/80 p-5">
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleVoiceInput}
-                  className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
-                    isListening
-                      ? "bg-red-500 text-white hover:bg-red-400"
-                      : "bg-blue-600 text-white hover:bg-blue-500"
-                  }`}
-                >
-                  {isListening ? "结束录音" : "开始语音录入"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void translateText(sourceText)}
-                  disabled={isTranslating}
-                  className="rounded-full border border-slate-600 px-5 py-2.5 text-sm font-semibold text-slate-100 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {isTranslating ? "翻译中..." : "翻译成英文"}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  className="rounded-full border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-slate-800"
-                >
-                  清空
-                </button>
-                <button
-                  type="button"
-                  onClick={handleToggleAutoSpeakMute}
-                  className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
-                    autoSpeakMuted
-                      ? "border border-yellow-400/50 bg-yellow-400/10 text-yellow-200 hover:bg-yellow-400/15"
-                      : "border border-emerald-400/40 text-emerald-300 hover:bg-emerald-400/10"
-                  }`}
-                >
-                  {autoSpeakMuted ? "恢复自动播放" : "禁止自动播放"}
-                </button>
-              </div>
-
-              <label className="flex items-center gap-3 text-sm text-slate-300">
+        <section className="panel flex flex-col gap-4 bg-gradient-to-br from-mint/[0.05] to-transparent">
+          <div className="-mt-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="section-title">英文译文</h2>
+            <button
+              type="button"
+              onClick={() => speakTranslation(translatedText)}
+              disabled={!translatedText || !speechSynthesisSupported}
+              className="btn btn-ghost -mr-2 px-2 text-mint"
+            >
+              <Volume2 size={18} aria-hidden /> 播放英文
+            </button>
+          </div>
+          <div
+            role="status"
+            aria-busy={isTranslating}
+            className="min-h-28 flex-1 whitespace-pre-wrap rounded-xl bg-ink/50 px-4 py-3 leading-7 [overflow-wrap:anywhere] md:min-h-60"
+          >
+            {translatedText ? (
+              <p lang="en">{translatedText}</p>
+            ) : (
+              <p className="text-slate-400">{isTranslating ? "正在翻译…" : "翻译结果会显示在这里。"}</p>
+            )}
+          </div>
+          {speechSynthesisSupported ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-300">
                 <input
                   type="checkbox"
                   checked={autoSpeak}
                   onChange={(event) => setAutoSpeak(event.target.checked)}
-                  className="h-4 w-4 rounded border-slate-600 bg-slate-900"
+                  className="size-4 accent-mint"
                 />
-                翻译完成后自动语音播放英文
-                {autoSpeakMuted ? "（当前已被按钮临时禁止）" : ""}
+                自动朗读
               </label>
-
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-                <div className="mb-2 flex items-center justify-between">
-                  <p className="text-sm font-medium text-slate-200">中文输入区</p>
-                  <span className="text-xs text-slate-400">
-                    语音录入或手动输入都可以
-                  </span>
-                </div>
-                <textarea
-                  value={sourceText}
-                  onChange={(event) => setSourceText(event.target.value)}
-                  placeholder="比如：你好，请问最近的地铁站怎么走？"
-                  className="min-h-[180px] w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-100 outline-none transition focus:border-blue-500"
-                />
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-                  <p className="text-sm font-medium text-slate-200">识别结果</p>
-                  <p className="mt-3 min-h-[72px] whitespace-pre-wrap text-sm leading-6 text-slate-300">
-                    {recognizedText || "录音结束后，这里会显示识别出的中文内容。"}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-                  <p className="text-sm font-medium text-slate-200">实时识别</p>
-                  <p className="mt-3 min-h-[72px] whitespace-pre-wrap text-sm leading-6 text-slate-300">
-                    {interimText || "语音录入过程中，这里会显示实时转写内容。"}
-                  </p>
-                </div>
-              </div>
-
-              {!speechRecognitionSupported ? (
-                <div className="rounded-2xl border border-yellow-500/30 bg-yellow-500/10 p-4 text-sm text-yellow-100">
-                  当前浏览器不支持语音识别，仍然可以使用手动输入完成翻译。
-                </div>
-              ) : null}
-
-              {error ? (
-                <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-100">
-                  {error}
-                </div>
-              ) : null}
+              <button
+                type="button"
+                onClick={handleToggleAutoSpeakMute}
+                aria-pressed={autoSpeakMuted}
+                className={`btn btn-ghost -mr-2 px-2 ${autoSpeakMuted ? "text-amber-300" : ""}`}
+              >
+                {autoSpeakMuted ? <Volume2 size={18} aria-hidden /> : <VolumeX size={18} aria-hidden />}
+                {autoSpeakMuted ? "恢复自动播放" : "临时静音"}
+              </button>
             </div>
-
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-5">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-medium text-slate-200">英文翻译结果</p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    翻译完成后会显示在这里
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => speakTranslation(translatedText)}
-                  disabled={!translatedText || !speechSynthesisSupported}
-                  className="rounded-full border border-emerald-400/40 px-4 py-2 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-400/10 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  播放英文
-                </button>
-              </div>
-
-              <div className="mt-4 min-h-[320px] rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-                <p className="whitespace-pre-wrap text-base leading-8 text-slate-100">
-                  {translatedText ||
-                    "等待翻译结果。你可以点击语音录入，也可以先在左侧手动输入内容。"}
-                </p>
-              </div>
-
-              <div className="mt-4 space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4 text-sm text-slate-300">
-                <p>1. 点“开始语音录入”后直接说中文。</p>
-                <p>2. 录音结束会自动显示识别文本，并翻译成英文。</p>
-                <p>3. 如果你愿意，也可以直接在左侧输入中文再点翻译。</p>
-                <p>4. 浏览器支持时，英文翻译会自动朗读，也可手动重播。</p>
-              </div>
-            </div>
-          </div>
-        </div>
+          ) : (
+            <p className="text-sm leading-6 text-slate-400">当前浏览器不支持语音播放。</p>
+          )}
+        </section>
       </div>
-    </section>
+
+      {(isListening || interimText || recognizedText) && (
+        <section className="panel space-y-3">
+          <h2 className="section-title">
+            <AudioLines size={20} className="text-mint" aria-hidden />
+            {isListening ? "实时识别" : "识别结果"}
+          </h2>
+          <p className="whitespace-pre-wrap text-sm leading-7 text-slate-300 [overflow-wrap:anywhere]">
+            {recognizedText}
+            <span className="text-mint">{interimText}</span>
+            {!recognizedText && !interimText && "请开始说话…"}
+          </p>
+        </section>
+      )}
+    </main>
   );
 };
 

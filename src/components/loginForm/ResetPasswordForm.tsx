@@ -1,74 +1,28 @@
 "use client";
 
-// @ts-ignore
-import { useFormState, useFormStatus } from "react-dom";
-import Link from "next/link";
 import { resetPassword } from "@/actions/auth.action";
+import Link from "next/link";
+import { useFormState } from "react-dom";
+import { AuthField, AuthSubmit } from "./AuthControls";
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
-    >
-      {pending ? "重置中..." : "确认重置密码"}
-    </button>
-  );
-}
-
-const ResetPasswordForm = ({ token }: { token: string }) => {
+export default function ResetPasswordForm({ token }: { token: string }) {
   const [state, formAction] = useFormState(resetPassword, undefined);
 
   return (
-    <form className="space-y-4" action={formAction}>
-      <div>
-        <h2 className="text-2xl font-bold">重置密码</h2>
-        <p className="mt-1 text-sm text-slate-300">请设置你的新密码</p>
+    <form className="space-y-5" action={formAction}>
+      <div className="pb-1">
+        <h1 className="page-title">重置密码</h1>
+        <p className="mt-2 text-sm leading-6 text-slate-400">建议使用 8 位以上的密码。重置成功后，旧密码将失效。</p>
       </div>
-
       <input type="hidden" name="token" value={token} />
-
-      <div className="space-y-3">
-        <input
-          type="password"
-          name="password"
-          placeholder="请输入新密码（至少 6 位）"
-          required
-          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-100 outline-none ring-blue-500 placeholder:text-slate-400 focus:ring-2"
-        />
-        <input
-          type="password"
-          name="passwordRepeat"
-          placeholder="请再次输入新密码"
-          required
-          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-100 outline-none ring-blue-500 placeholder:text-slate-400 focus:ring-2"
-        />
-      </div>
-
-      {state?.error ? (
-        <p className="rounded-lg border border-red-300/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">
-          {state.error}
-        </p>
-      ) : null}
-
-      {state?.message ? (
-        <p className="rounded-lg border border-emerald-300/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
-          {state.message}
-        </p>
-      ) : null}
-
-      <SubmitButton />
-
-      <p className="text-sm text-slate-300">
-        已有账号？
-        <Link href="/login" className="ml-1 font-semibold text-blue-400">
-          去登录
-        </Link>
+      <AuthField name="password" label="新密码" type="password" autoComplete="new-password" minLength={6} placeholder="至少 6 位" />
+      <AuthField name="passwordRepeat" label="确认新密码" type="password" autoComplete="new-password" minLength={6} placeholder="再次输入新密码" />
+      {state?.error && <p role="alert" className="notice-error">{state.error}</p>}
+      {state?.message && <p role="status" className="notice">{state.message}</p>}
+      <AuthSubmit label="确认重置密码" pendingLabel="重置中…" />
+      <p className="text-center text-sm">
+        <Link href="/login" className="text-link py-2">返回登录</Link>
       </p>
     </form>
   );
-};
-
-export default ResetPasswordForm;
+}
