@@ -40,8 +40,8 @@ description: 自动生成 Vitest 单元测试，并在代码变更后同步更�
 ### 步骤
 
 1. **确定变更范围**：`git status` / `git diff`，归纳变更涉及的功能点
-2. **盘点受影响文档**：
-   - `README.md`：安装/启动步骤、环境变量、npm scripts、技术栈、功能列表变更时更新
+2. **盘点受影响文档**（写作规范见 [docs-writing-guide.md](docs-writing-guide.md)）：
+   - `README.md`：功能导航表、安装/启动步骤、环境变量、npm scripts、技术栈变更时更新
    - `docs/` 模块文档：新模块首次需要文档时创建 `docs/<module>.md`，已有模块更新对应内容
    - 根目录其他文档（如 `study.md`）：主题相关时同步
 3. **更新规则**：
