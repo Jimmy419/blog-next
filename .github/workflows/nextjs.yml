@@ -11,6 +11,10 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
 jobs:
   # build:
   #   runs-on: ubuntu-latest
@@ -100,18 +104,28 @@ jobs:
 
     - name: Deploy to Remote Server
       run: |
-        sshpass -p $SSH_PASSWORD ssh -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST << EOF
+        sshpass -p "$SSH_PASSWORD" ssh -o StrictHostKeyChecking=no "$SSH_USER@$SSH_HOST" << EOF
+          set -e
+
           if [ ! -d "/root/projects/blog-next" ]; then
             git clone git@github.com:Jimmy419/blog-next.git /root/projects/blog-next
           fi
 
           cd /root/projects/blog-next
 
-          git pull origin master
+          git pull --ff-only origin master
+          git rev-parse HEAD
 
-          nvm use v21.6.2
+          nvm use v24.14.0
 
-          npm install
+          if ! git diff --quiet HEAD -- yarn.lock; then
+            echo "yarn.lock has local changes; resolve them before deploying." >&2
+            exit 1
+          fi
+          trap 'git restore --worktree -- yarn.lock' EXIT
+          npm ci
+          git restore --worktree -- yarn.lock
+          trap - EXIT
           
           # 配置环境变量
           echo "DATABASE_URL=$DATABASE_URL" > .env
@@ -137,5 +151,10 @@ jobs:
           npm run build
 
           # 使用 pm2 启动服务
-          pm2 restart pm2.json || pm2 start pm2.json
+          if pm2 describe blog-next > /dev/null 2>&1; then
+            pm2 restart pm2.json --update-env
+          else
+            pm2 start pm2.json
+          fi
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 2 --max-time 5 --output /dev/null http://localhost:3000/
         EOF

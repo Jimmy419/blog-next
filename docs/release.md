@@ -8,12 +8,12 @@
 
 1. 确认待发布提交和数据库变更。生产会执行 `prisma db push`，不是逐个执行迁移文件。涉及表结构时，先用开发库验证并备份生产库；迁移服务器或更换存储目录时另备份奖励图片。
 2. 配好[本地环境](../README.md#本地启动)，执行 `npm run lint` 和 `npm run build`。构建成功后用 `npm run start` 在本地验证登录、记录进度及本次改动。开发服务和生产预览默认都用 3000 端口，不要同时占用。
-3. [脚本清单](../package.json)中 `npm test` 启动的是 PM2，不是单元测试。Vitest 入口为 `npm run test:unit`，匹配 `src/**/*.test.{ts,tsx}`；目前没有匹配用例。部署工作流不自动执行单元测试。
+3. [脚本清单](../package.json)中 `npm test` 启动的是 PM2，不是单元测试。Vitest 入口为 `npm run test:unit`，匹配 `src/**/*.test.{ts,tsx}`。部署工作流不自动执行单元测试。
 
 ## 触发部署
 
 - **正常上线**：将已检查的代码合并或推送到 `master`。只改文档也会触发部署。
-- **手动重发**：打开 [Actions → Deploy Blog-next site to server](https://github.com/Jimmy419/blog-next/actions/workflows/nextjs.yml)，点击 **Run workflow**，选择 `master`。远端脚本固定执行 `git pull origin master`，重跑旧任务不等于部署旧提交。
+- **手动重发**：打开 [Actions → Deploy Blog-next site to server](https://github.com/Jimmy419/blog-next/actions/workflows/nextjs.yml)，点击 **Run workflow**，选择 `master`。远端脚本固定执行 `git pull --ff-only origin master`，重跑旧任务不等于部署旧提交。部署串行执行，避免同时修改服务器工作区。
 
 ```mermaid
 flowchart TD
@@ -21,19 +21,20 @@ flowchart TD
     Manual["手动 Run workflow"] --> Runner
     Runner --> SSH["SSH 登录目标服务器"]
     SSH --> Pull["首次克隆仓库，拉取 master"]
-    Pull --> Install["切换 Node.js，执行 npm install"]
+    Pull --> Install["切换 Node.js，执行 npm ci"]
     Install --> Config["从 Secrets 重写根目录 .env"]
     Config --> Sync["npx prisma db push"]
     Sync --> Build["npm run build"]
-    Build --> Restart["pm2 restart pm2.json"]
-    Restart -->|失败时| Start["pm2 start pm2.json"]
+    Build --> Exists{"PM2 进程存在？"}
+    Exists -->|是| Restart["pm2 restart pm2.json"]
+    Exists -->|否| Start["pm2 start pm2.json"]
     Restart -->|成功| Verify["核对线上提交、进程和页面"]
     Start --> Verify
 ```
 
 ## 首次部署或变更配置
 
-服务器要能通过 SSH 拉取仓库、连接 MySQL，并安装好 Git、nvm、Node.js 和 PM2。工作流使用 `/root/projects/blog-next`，指定 `nvm use v21.6.2`。这个版本与本地建议不同，当前 Vitest、jsdom 的 Node.js 支持范围不含 21，变更依赖时要单独核对。
+服务器要能通过 SSH 拉取仓库、连接 MySQL，并安装好 Git、nvm、Node.js 和 PM2。工作流使用 `/root/projects/blog-next`，指定 `nvm use v24.14.0`。`npm ci` 根据 npm 锁文件安装；它可能按服务器平台改写 `yarn.lock`，工作流会先确认该文件没有本地修改，再恢复安装过程中产生的改动。
 
 在仓库 **Settings → Secrets and variables → Actions** 管理以下 Secrets。工作流每次都会重写服务器项目的 `.env`，不要只手改服务器上的文件。
 
@@ -49,7 +50,7 @@ flowchart TD
 
 ## 验收与版本标记
 
-1. 在 Actions 的 **Deploy to Remote Server** 步骤里分别确认拉取、数据库同步、构建和重启结果。远端脚本没有设置遇错即停，不能只看最后的绿色状态。
+1. 在 Actions 的 **Deploy to Remote Server** 步骤里确认拉取到的提交、数据库同步、构建、重启和本地 HTTP 检查结果。远端步骤遇错即停；服务器工作区有冲突或无法快进时需先处理，不能强制覆盖未提交的修改。
 2. 在服务器项目目录执行 `git rev-parse HEAD`，对照待发布提交。用 `pm2 status blog-next` 和 `pm2 logs blog-next --lines 50 --nostream` 检查进程与日志。[pm2.json](../pm2.json)配置为集群模式，应用端口 `3000`，日志在 `logs/` 下。
 3. 打开[正式站](https://waitandsee.top/)和[登录页](https://waitandsee.top/login)，用测试账号确认目标列表、详情和已有奖励图片正常。本次涉及邮件或翻译时，再验证对应服务。
 4. 如需标记版本，沿用已有的 `1.0.0`、`1.0.1`、`1.1.0` 格式，不加 `v`。例如下一个版本若为 `1.2.0`，在本地仓库执行以下命令，**先替换已验收的提交 SHA 和发布说明**：
